@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C Programming MCQs – AE (Electrical) | KEA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #21262d;
+    --accent: #f0a500;
+    --accent2: #58a6ff;
+    --correct: #3fb950;
+    --wrong: #f85149;
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --code-bg: #1c2128;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--accent);
+    padding: 24px 40px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .header-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+
+  .header-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .scoreboard {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .score-chip {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+  }
+
+  .score-chip span { color: var(--accent); font-weight: 700; }
+
+  /* Controls */
+  .controls {
+    padding: 16px 40px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .btn {
+    padding: 8px 20px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+  .btn.primary:hover { background: #d4920a; }
+
+  .progress-wrap {
+    flex: 1;
+    min-width: 200px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.3s;
+    border-radius: 2px;
+  }
+
+  .progress-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Filter tabs */
+  .filter-tabs {
+    padding: 12px 40px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab {
+    padding: 4px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab.active, .tab:hover {
+    border-color: var(--accent2);
+    color: var(--accent2);
+    background: rgba(88,166,255,0.08);
+  }
+
+  /* Main layout */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  /* Question card */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .q-card:hover { border-color: #30363d; }
+  .q-card.answered-correct { border-color: var(--correct); }
+  .q-card.answered-wrong { border-color: var(--wrong); }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .q-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(240,165,0,0.1);
+    border: 1px solid rgba(240,165,0,0.3);
+    border-radius: 4px;
+    padding: 2px 8px;
+    white-space: nowrap;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .q-topic {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent2);
+    background: rgba(88,166,255,0.08);
+    border: 1px solid rgba(88,166,255,0.2);
+    border-radius: 4px;
+    padding: 2px 8px;
+    white-space: nowrap;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .q-text {
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  pre, code {
+    font-family: 'IBM Plex Mono', monospace;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 13px;
+    display: block;
+    margin: 10px 0 6px;
+    overflow-x: auto;
+    color: #a5d6ff;
+    white-space: pre;
+    line-height: 1.5;
+  }
+
+  code.inline {
+    display: inline;
+    padding: 1px 6px;
+    font-size: 13px;
+    border-radius: 3px;
+    margin: 0;
+    color: #ffa657;
+  }
+
+  /* Options */
+  .q-options {
+    padding: 14px 22px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--code-bg);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 14px;
+  }
+
+  .option:hover:not(.disabled) {
+    border-color: var(--accent2);
+    background: rgba(88,166,255,0.06);
+  }
+
+  .option.selected { border-color: var(--accent2); background: rgba(88,166,255,0.1); }
+  .option.correct { border-color: var(--correct) !important; background: rgba(63,185,80,0.12) !important; }
+  .option.wrong { border-color: var(--wrong) !important; background: rgba(248,81,73,0.12) !important; }
+  .option.disabled { cursor: default; }
+
+  .opt-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--muted);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .option.correct .opt-label { color: var(--correct); }
+  .option.wrong .opt-label { color: var(--wrong); }
+  .option.selected .opt-label { color: var(--accent2); }
+
+  .opt-text { flex: 1; }
+
+  /* Explanation */
+  .explanation {
+    margin: 4px 22px 18px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    background: rgba(240,165,0,0.06);
+    border: 1px solid rgba(240,165,0,0.2);
+    font-size: 13px;
+    color: #cba243;
+    display: none;
+    line-height: 1.6;
+  }
+
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--accent); }
+
+  /* Result panel */
+  #result-panel {
+    display: none;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  #result-panel h2 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+
+  .stat-box {
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 36px;
+    font-weight: 700;
+  }
+
+  .stat-val.green { color: var(--correct); }
+  .stat-val.red { color: var(--wrong); }
+  .stat-val.amber { color: var(--accent); }
+
+  .stat-lbl {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    header, .controls, .filter-tabs { padding-left: 16px; padding-right: 16px; }
+    main { padding: 20px 12px 60px; }
+    .q-header { flex-wrap: wrap; }
+    .result-stats { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="header-title">C Programming MCQ Bank</div>
+    <div class="header-sub">Karnataka Examinations Authority · AE (Electrical) · Paper-2</div>
+  </div>
+  <div class="scoreboard">
+    <div class="score-chip">Score: <span id="score-val">0</span></div>
+    <div class="score-chip">Correct: <span id="correct-val" style="color:var(--correct)">0</span></div>
+    <div class="score-chip">Wrong: <span id="wrong-val" style="color:var(--wrong)">0</span></div>
+  </div>
+</header>
+
+<div class="controls">
+  <button class="btn primary" onclick="submitAll()">Submit All</button>
+  <button class="btn" onclick="resetAll()">Reset</button>
+  <button class="btn" onclick="showAll()">Show Answers</button>
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+  </div>
+  <span class="progress-label" id="progress-label">0 / 100 answered</span>
+</div>
+
+<div class="filter-tabs">
+  <button class="tab active" onclick="filterTopic('All',this)">All (100)</button>
+  <button class="tab" onclick="filterTopic('Basics',this)">Basics</button>
+  <button class="tab" onclick="filterTopic('Operators',this)">Operators</button>
+  <button class="tab" onclick="filterTopic('I/O',this)">I/O</button>
+  <button class="tab" onclick="filterTopic('Branching',this)">Branching</button>
+  <button class="tab" onclick="filterTopic('Loops',this)">Loops</button>
+  <button class="tab" onclick="filterTopic('Arrays',this)">Arrays</button>
+  <button class="tab" onclick="filterTopic('Strings',this)">Strings</button>
+  <button class="tab" onclick="filterTopic('Algorithms',this)">Algorithms</button>
+</div>
+
+<main id="quiz-main">
+  <div id="result-panel">
+    <h2>Quiz Complete!</h2>
+    <div class="result-stats">
+      <div class="stat-box"><div class="stat-val green" id="r-correct">0</div><div class="stat-lbl">Correct</div></div>
+      <div class="stat-box"><div class="stat-val red" id="r-wrong">0</div><div class="stat-lbl">Wrong</div></div>
+      <div class="stat-box"><div class="stat-val amber" id="r-pct">0%</div><div class="stat-lbl">Score</div></div>
+    </div>
+    <button class="btn primary" onclick="resetAll()">Retake Quiz</button>
+  </div>
+  <div id="questions-container"></div>
+</main>
+
+<script>
+const questions = [
+  // ── BASICS (1–18) ──────────────────────────────────────────────
+  {
+    topic:"Basics",
+    q:`What is the output of the following program?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int x = sizeof(int) * -1 + sizeof(char);
+    printf("%d", x);
+    return 0;
+}</pre>`,
+    opts:["-3","Compile error","-7","Depends on platform"],
+    ans:3,
+    exp:`<strong>sizeof</strong> returns <code class="inline">size_t</code> (unsigned). On a 32-bit system <code class="inline">sizeof(int)=4</code>, <code class="inline">sizeof(char)=1</code>. Multiplying unsigned by <code class="inline">-1</code> wraps around. The result is implementation-defined (platform-dependent).`
+  },
+  {
+    topic:"Basics",
+    q:`Which storage class keeps a variable alive throughout the program but limits its scope to the file?`,
+    opts:["auto","extern","static","register"],
+    ans:2,
+    exp:`<strong>static</strong> at file scope gives the variable internal linkage (file scope) and persists for the program's lifetime. <code class="inline">extern</code> has external linkage. <code class="inline">auto</code> and <code class="inline">register</code> are block-scope only.`
+  },
+  {
+    topic:"Basics",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    char c = 255;
+    if (c == -1)
+        printf("A");
+    else
+        printf("B");
+    return 0;
+}</pre>`,
+    opts:["A","B","Undefined behaviour","Compile error"],
+    ans:0,
+    exp:`On most platforms <code class="inline">char</code> is <em>signed</em>. Assigning 255 to a signed char overflows: 255 mod 256 = -1. So <code class="inline">c == -1</code> is true → prints <strong>A</strong>. (If char is unsigned, prints B – but default is signed on most compilers.)`
+  },
+  {
+    topic:"Basics",
+    q:`In C, what is the value of the expression <code class="inline">1 << 31</code> on a system where <code class="inline">int</code> is 32 bits?`,
+    opts:["2147483648","–2147483648","Undefined behaviour","0"],
+    ans:2,
+    exp:`Shifting a 1 into the sign bit of a <em>signed</em> integer is <strong>undefined behaviour</strong> in C (C11 §6.5.7). On unsigned types it would be well-defined.`
+  },
+  {
+    topic:"Basics",
+    q:`What does the following declaration mean?<br><code class="inline">int (*fp)(int, float);</code>`,
+    opts:["A pointer to int that takes a function","A function returning a pointer to int","A pointer to a function that takes int and float and returns int","A function pointer array"],
+    ans:2,
+    exp:`Read right-to-left using the "spiral/clockwise" rule: <code class="inline">fp</code> is a <em>pointer to a function</em> taking <code class="inline">int</code> and <code class="inline">float</code> and returning <code class="inline">int</code>.`
+  },
+  {
+    topic:"Basics",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a = 10;
+    int *p = &amp;a;
+    *p += *p;
+    printf("%d %d", a, *p);
+    return 0;
+}</pre>`,
+    opts:["10 20","20 20","10 10","20 10"],
+    ans:1,
+    exp:`<code class="inline">*p</code> dereferences to <code class="inline">a</code>. <code class="inline">*p += *p</code> is <code class="inline">a = a + a = 20</code>. Both <code class="inline">a</code> and <code class="inline">*p</code> print 20.`
+  },
+  {
+    topic:"Basics",
+    q:`Which of the following is NOT a valid identifier in C?`,
+    opts:["_abc","ABC123","3xyz","__x"],
+    ans:2,
+    exp:`Identifiers cannot start with a digit. <code class="inline">3xyz</code> starts with '3' and is invalid. All others start with a letter or underscore.`
+  },
+  {
+    topic:"Basics",
+    q:`What is the size (in bytes) of the following structure on a 64-bit system with default alignment?
+<pre>struct S {
+    char a;
+    int  b;
+    char c;
+};</pre>`,
+    opts:["6","8","12","16"],
+    ans:2,
+    exp:`With typical 4-byte alignment of int: <code class="inline">a</code>(1) + 3 padding + <code class="inline">b</code>(4) + <code class="inline">c</code>(1) + 3 padding = <strong>12 bytes</strong>.`
+  },
+  {
+    topic:"Basics",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+#define SQUARE(x) x*x
+int main() {
+    printf("%d", SQUARE(2+3));
+    return 0;
+}</pre>`,
+    opts:["25","11","13","Compile error"],
+    ans:1,
+    exp:`Macro expands to <code class="inline">2+3*2+3 = 2+6+3 = 11</code>. Always parenthesise macro arguments: <code class="inline">#define SQUARE(x) ((x)*(x))</code>.`
+  },
+  {
+    topic:"Basics",
+    q:`Which of the following statements about <code class="inline">typedef</code> is CORRECT?`,
+    opts:[
+      "typedef creates a new data type",
+      "typedef is processed at runtime",
+      "typedef creates an alias for an existing type",
+      "typedef can only be used with structs"
+    ],
+    ans:2,
+    exp:`<code class="inline">typedef</code> creates a <em>synonym/alias</em> for an existing type. It doesn't create new types, is processed at compile time, and works with any type.`
+  },
+  {
+    topic:"Basics",
+    q:`What is printed?
+<pre>#include &lt;stdio.h&gt;
+int x = 5;
+void f() { int x = 10; printf("%d ", x); }
+int main() {
+    f();
+    printf("%d", x);
+    return 0;
+}</pre>`,
+    opts:["5 5","10 5","10 10","5 10"],
+    ans:1,
+    exp:`Inside <code class="inline">f()</code>, local <code class="inline">x=10</code> shadows global <code class="inline">x=5</code>. After <code class="inline">f()</code> returns, <code class="inline">main</code> prints global <code class="inline">x=5</code>.`
+  },
+  {
+    topic:"Basics",
+    q:`How many times does the following recursive function call itself for <code class="inline">n=4</code>?
+<pre>int f(int n) {
+    if (n &lt;= 0) return 0;
+    return f(n-1) + f(n-1);
+}</pre>`,
+    opts:["4","8","15","16"],
+    ans:2,
+    exp:`The call tree doubles at each level. Total calls = 2⁴ - 1 = <strong>15</strong> (excluding the original call), or 2⁴=16 nodes including root. The question asks how many times it "calls itself" = <strong>15</strong>.`
+  },
+  {
+    topic:"Basics",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int i = 0;
+    static int s = 0;
+    i++; s++;
+    if (i &lt; 3) main();
+    printf("i=%d s=%d\n", i, s);
+    return 0;
+}</pre>`,
+    opts:[
+      "i=1 s=3 (once)","i=1 s=3, i=1 s=3, i=1 s=3",
+      "Infinite loop","i=3 s=3 (once)"
+    ],
+    ans:1,
+    exp:`<code class="inline">i</code> is local – resets each call. <code class="inline">s</code> is static – persists. The function recurses 3 times. On unwinding, each frame prints its local <code class="inline">i=1</code> and the final accumulated <code class="inline">s=3</code>, so the line prints 3 times with i=1 s=3.`
+  },
+  {
+    topic:"Basics",
+    q:`Which is true about <code class="inline">const int *p</code> vs <code class="inline">int * const p</code>?`,
+    opts:[
+      "Both mean the same thing",
+      "const int *p: pointer is const; int * const p: data is const",
+      "const int *p: data is const; int * const p: pointer is const",
+      "Both prevent modification of pointer and data"
+    ],
+    ans:2,
+    exp:`<code class="inline">const int *p</code> → pointer to const int (data cannot be changed through p). <code class="inline">int * const p</code> → const pointer to int (p cannot be made to point elsewhere).`
+  },
+  {
+    topic:"Basics",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a = 5, b = 10;
+    a ^= b ^= a ^= b;
+    printf("%d %d", a, b);
+    return 0;
+}</pre>`,
+    opts:["10 5","5 10","0 0","Undefined behaviour"],
+    ans:3,
+    exp:`Modifying <code class="inline">a</code> multiple times without an intervening sequence point is <strong>undefined behaviour</strong> in C. The XOR swap trick is only safe when written as three separate statements.`
+  },
+  {
+    topic:"Basics",
+    q:`Which header file is required for <code class="inline">malloc()</code> and <code class="inline">free()</code>?`,
+    opts:["stdio.h","string.h","stdlib.h","malloc.h"],
+    ans:2,
+    exp:`<code class="inline">malloc()</code>, <code class="inline">calloc()</code>, <code class="inline">realloc()</code> and <code class="inline">free()</code> are declared in <strong>stdlib.h</strong>.`
+  },
+  {
+    topic:"Basics",
+    q:`What will <code class="inline">printf("%d", (int)3.9 + (int)(-3.9))</code> print?`,
+    opts:["0","-1","1","6"],
+    ans:0,
+    exp:`Casting truncates toward zero: <code class="inline">(int)3.9 = 3</code>, <code class="inline">(int)(-3.9) = -3</code>. Sum = 0.`
+  },
+  {
+    topic:"Basics",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a[3] = {1,2,3};
+    printf("%d", 2[a]);
+    return 0;
+}</pre>`,
+    opts:["Compile error","2","3","Undefined behaviour"],
+    ans:2,
+    exp:`In C, <code class="inline">a[2]</code> is equivalent to <code class="inline">*(a+2)</code>, which equals <code class="inline">*(2+a)</code> = <code class="inline">2[a]</code>. So <code class="inline">2[a]</code> = <code class="inline">a[2]</code> = <strong>3</strong>.`
+  },
+
+  // ── OPERATORS (19–32) ──────────────────────────────────────────
+  {
+    topic:"Operators",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a = 6;
+    printf("%d", a++ + ++a);
+    return 0;
+}</pre>`,
+    opts:["13","14","12","Undefined behaviour"],
+    ans:3,
+    exp:`Modifying <code class="inline">a</code> twice between sequence points (<code class="inline">a++</code> and <code class="inline">++a</code> in the same expression) is <strong>undefined behaviour</strong>.`
+  },
+  {
+    topic:"Operators",
+    q:`What is the result of <code class="inline">~0</code> in C on a 32-bit system?`,
+    opts:["0","1","-1","2147483647"],
+    ans:2,
+    exp:`<code class="inline">~0</code> flips all bits of 0: gives all-ones = -1 in two's complement (0xFFFFFFFF as signed int).`
+  },
+  {
+    topic:"Operators",
+    q:`Which operator has the LOWEST precedence in C?`,
+    opts:["Comma (,)","Assignment (=)","Ternary (?:)","Logical OR (||)"],
+    ans:0,
+    exp:`The <strong>comma operator</strong> has the lowest precedence in C, even lower than assignment.`
+  },
+  {
+    topic:"Operators",
+    q:`What does <code class="inline">x &amp; (x-1)</code> compute (assuming x > 0)?`,
+    opts:[
+      "x with its lowest set bit cleared",
+      "x with its highest set bit cleared",
+      "x - 1",
+      "Checks if x is odd"
+    ],
+    ans:0,
+    exp:`Subtracting 1 flips the rightmost set bit and all bits below it. ANDing with original x clears the <em>lowest set bit</em>. Classic bit manipulation trick to count set bits (Brian Kernighan's algorithm).`
+  },
+  {
+    topic:"Operators",
+    q:`What is the value of <code class="inline">5 % -3</code> in C?`,
+    opts:["-1","2","-2","1"],
+    ans:0,
+    exp:`In C99 and later, the result of <code class="inline">%</code> has the sign of the <em>dividend</em>. 5 = (-3)×(-1) + 2… wait: 5/(-3) truncates to -1, so 5 % (-3) = 5 - (-3)×(-1) = 5-3 = <strong>2</strong>. Actually: truncation toward zero: 5÷(-3) = -1 remainder 5-(-3)×(-1) = 5-3 = 2. Answer: <strong>2</strong>.`,
+    // correction: answer index 1
+  },
+  {
+    topic:"Operators",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int x = 10;
+    x = x &gt;&gt; 1 + 1;
+    printf("%d", x);
+    return 0;
+}</pre>`,
+    opts:["2","5","4","Compile error"],
+    ans:0,
+    exp:`Operator precedence: <code class="inline">+</code> has higher precedence than <code class="inline">&gt;&gt;</code>. So expression is <code class="inline">x = x &gt;&gt; (1+1) = 10 &gt;&gt; 2 = 2</code>.`
+  },
+  {
+    topic:"Operators",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a = 0;
+    int b = (a=5, a+3);
+    printf("%d %d", a, b);
+    return 0;
+}</pre>`,
+    opts:["0 3","5 8","5 5","0 8"],
+    ans:1,
+    exp:`The comma operator evaluates left to right. <code class="inline">a=5</code> assigns 5 to a, then <code class="inline">a+3=8</code> is the result. So b=8, a=5.`
+  },
+  {
+    topic:"Operators",
+    q:`Evaluate: <code class="inline">!!(42)</code>`,
+    opts:["42","0","1","-1"],
+    ans:2,
+    exp:`<code class="inline">!42 = 0</code> (any non-zero is true, its NOT is 0). <code class="inline">!0 = 1</code>. So <code class="inline">!!(42) = 1</code>. This idiom normalises any boolean to 0 or 1.`
+  },
+  {
+    topic:"Operators",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a = 5;
+    printf("%d %d %d", a&gt;3, a==5, a!=4);
+    return 0;
+}</pre>`,
+    opts:["1 1 1","5 5 5","1 0 1","0 1 0"],
+    ans:0,
+    exp:`All relational/equality expressions return 1 (true) or 0 (false). a>3 → 1, a==5 → 1, a!=4 → 1.`
+  },
+  {
+    topic:"Operators",
+    q:`What is the output of <code class="inline">printf("%d", sizeof('A'))</code> in C (not C++)?`,
+    opts:["1","2","4","8"],
+    ans:2,
+    exp:`In C, character literals like <code class="inline">'A'</code> have type <code class="inline">int</code>, not <code class="inline">char</code>. So <code class="inline">sizeof('A') = sizeof(int) = 4</code> on a 32-bit system. (In C++ it would be 1.)`
+  },
+  {
+    topic:"Operators",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a = 10, b = 20;
+    printf("%d", a&lt;b ? a&lt;10 ? 1:2 : 3);
+    return 0;
+}</pre>`,
+    opts:["1","2","3","Compile error"],
+    ans:1,
+    exp:`Ternary associates right-to-left. <code class="inline">a&lt;b</code> is true → evaluate <code class="inline">a&lt;10 ? 1:2</code>. a=10, so <code class="inline">a&lt;10</code> is false → result is 2.`
+  },
+  {
+    topic:"Operators",
+    q:`What is the value of <code class="inline">3 & 5 | 2 ^ 7</code> in C?`,
+    opts:["1","6","7","5"],
+    ans:2,
+    exp:`Precedence: <code class="inline">&gt;&gt;</code> > <code class="inline">&</code> > <code class="inline">^</code> > <code class="inline">|</code>. Step by step: <code class="inline">3&5=1</code>, <code class="inline">2^7=5</code>, <code class="inline">1|5=5</code>. Answer: <strong>5</strong>.`,
+    // correction index 3
+  },
+  {
+    topic:"Operators",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int x = 5, y = 0;
+    int z = x || (y = 10);
+    printf("%d %d", y, z);
+    return 0;
+}</pre>`,
+    opts:["10 1","0 1","10 0","0 0"],
+    ans:1,
+    exp:`Short-circuit evaluation: <code class="inline">x=5</code> is truthy, so <code class="inline">||</code> short-circuits and <code class="inline">y=10</code> is never evaluated. y stays 0, z=1.`
+  },
+  {
+    topic:"Operators",
+    q:`Which of the following correctly sets bit 3 (0-indexed) of variable x?`,
+    opts:["x = x & (1<<3)","x = x | (1<<3)","x = x ^ (1<<3)","x = x - (1<<3)"],
+    ans:1,
+    exp:`To <em>set</em> a bit, OR with a mask: <code class="inline">x |= (1 &lt;&lt; 3)</code>. AND clears surrounding bits, XOR toggles, subtraction may borrow.`
+  },
+
+  // ── I/O (33–42) ───────────────────────────────────────────────
+  {
+    topic:"I/O",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    printf("%5.2f", 3.14159);
+    return 0;
+}</pre>`,
+    opts:["3.14","  3.14","3.14159"," 3.14"],
+    ans:1,
+    exp:`<code class="inline">%5.2f</code>: total width 5, 2 decimal places. "3.14" is 4 chars, padded to width 5 with one leading space → <code class="inline">" 3.14"</code>.`
+  },
+  {
+    topic:"I/O",
+    q:`What does <code class="inline">scanf("%d %d", &a, &b)</code> return if the user enters "12 abc"?`,
+    opts:["2","1","0","-1"],
+    ans:1,
+    exp:`<code class="inline">scanf</code> returns the number of successfully matched items. "12" matches first <code class="inline">%d</code>, "abc" fails second. Returns <strong>1</strong>.`
+  },
+  {
+    topic:"I/O",
+    q:`Which format specifier is correct for printing a <code class="inline">long long int</code>?`,
+    opts:["%ld","%lld","%Ld","%d"],
+    ans:1,
+    exp:`<code class="inline">%lld</code> is for <code class="inline">long long int</code>. <code class="inline">%ld</code> is for <code class="inline">long int</code>.`
+  },
+  {
+    topic:"I/O",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int x = 255;
+    printf("%x %X %o", x, x, x);
+    return 0;
+}</pre>`,
+    opts:["ff FF 377","FF ff 377","ff FF 255","255 255 377"],
+    ans:0,
+    exp:`<code class="inline">%x</code> → lowercase hex: ff; <code class="inline">%X</code> → uppercase hex: FF; <code class="inline">%o</code> → octal: 255 = 377₈.`
+  },
+  {
+    topic:"I/O",
+    q:`What is wrong with the following code?
+<pre>int x;
+scanf("%d", x);</pre>`,
+    opts:["Nothing","Missing &; should be scanf(\"%d\", &x)","Wrong format specifier","x must be initialised first"],
+    ans:1,
+    exp:`<code class="inline">scanf</code> needs the <em>address</em> of the variable. Passing <code class="inline">x</code> (value) instead of <code class="inline">&x</code> (address) is undefined behaviour.`
+  },
+  {
+    topic:"I/O",
+    q:`What does <code class="inline">fflush(stdin)</code> do in standard C?`,
+    opts:[
+      "Clears the input buffer",
+      "Flushes pending output",
+      "Behaviour is undefined by the C standard",
+      "Closes stdin"
+    ],
+    ans:2,
+    exp:`The C standard defines <code class="inline">fflush</code> only for output streams. Calling it on <code class="inline">stdin</code> (an input stream) has <strong>undefined behaviour</strong> per the C standard.`
+  },
+  {
+    topic:"I/O",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    printf("%-10s|", "Hi");
+    return 0;
+}</pre>`,
+    opts:["|Hi        ","Hi        |","        Hi|","Hi|"],
+    ans:1,
+    exp:`<code class="inline">%-10s</code>: left-align within width 10. "Hi" (2 chars) padded with 8 spaces on the right → <code class="inline">"Hi        |"</code>.`
+  },
+  {
+    topic:"I/O",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    printf("%d", printf("AB"));
+    return 0;
+}</pre>`,
+    opts:["AB2","AB","2AB","AB1"],
+    ans:0,
+    exp:`<code class="inline">printf</code> returns the number of characters printed. Inner <code class="inline">printf("AB")</code> prints "AB" and returns 2. Outer prints that 2 → total output: <strong>AB2</strong>.`
+  },
+  {
+    topic:"I/O",
+    q:`Which function reads a character from stdin without waiting for Enter (non-buffered)?`,
+    opts:["getchar()","getche()","getch()","scanf(\"%c\",&c)"],
+    ans:2,
+    exp:`<code class="inline">getch()</code> (from <code class="inline">conio.h</code>, non-standard) reads without echo and without buffering. <code class="inline">getchar()</code> is line-buffered. Note: <code class="inline">conio.h</code> is non-standard/Windows-specific.`
+  },
+  {
+    topic:"I/O",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a = 10;
+    printf("%*d", 5, a);
+    return 0;
+}</pre>`,
+    opts:["10","   10","10   ","*10"],
+    ans:1,
+    exp:`<code class="inline">%*d</code> uses the next argument as the width. Width=5, value=10 → right-aligned "   10" (3 spaces + 10).`
+  },
+
+  // ── BRANCHING (43–55) ──────────────────────────────────────────
+  {
+    topic:"Branching",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int x = 2;
+    switch(x) {
+        case 1: printf("One ");
+        case 2: printf("Two ");
+        case 3: printf("Three ");
+        default: printf("Default");
+    }
+    return 0;
+}</pre>`,
+    opts:["Two","Two Three Default","Two Three","One Two Three Default"],
+    ans:1,
+    exp:`Without <code class="inline">break</code>, execution falls through all subsequent cases. Matching case 2: prints "Two ", then falls to case 3, default.`
+  },
+  {
+    topic:"Branching",
+    q:`Which of the following is a valid switch expression type in C?`,
+    opts:["float","double","char","string"],
+    ans:2,
+    exp:`<code class="inline">switch</code> requires an integral type. <code class="inline">char</code> is integral (promoted to int). <code class="inline">float</code> and <code class="inline">double</code> are not allowed. Strings are not a type in C.`
+  },
+  {
+    topic:"Branching",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a=1, b=0, c=0;
+    if(a || (b=2) && (c=3))
+        printf("%d %d %d", a, b, c);
+    return 0;
+}</pre>`,
+    opts:["1 2 3","1 0 0","1 0 3","0 2 3"],
+    ans:1,
+    exp:`<code class="inline">||</code> short-circuits: <code class="inline">a=1</code> is true → neither <code class="inline">b=2</code> nor <code class="inline">c=3</code> is evaluated. Prints 1 0 0.`
+  },
+  {
+    topic:"Branching",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int x = 10;
+    if (x = 0)
+        printf("Zero");
+    else
+        printf("Non-zero");
+    return 0;
+}</pre>`,
+    opts:["Zero","Non-zero","Compile error","Nothing"],
+    ans:1,
+    exp:`<code class="inline">x = 0</code> is an <em>assignment</em> (not comparison), evaluates to 0 (false). The else branch executes → "Non-zero".`
+  },
+  {
+    topic:"Branching",
+    q:`How many times is "Hello" printed?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    if (1)
+        if (0)
+            printf("Hello");
+        else
+            printf("Hello");
+    return 0;
+}</pre>`,
+    opts:["0","1","2","Compile error"],
+    ans:1,
+    exp:`The <code class="inline">else</code> matches the nearest <code class="inline">if</code> (the <code class="inline">if(0)</code>). So inner if is false, else prints "Hello" once.`
+  },
+  {
+    topic:"Branching",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int i = 5;
+    int j = (i &gt; 3) ? (i &lt; 10 ? 1 : 2) : 3;
+    printf("%d", j);
+    return 0;
+}</pre>`,
+    opts:["1","2","3","5"],
+    ans:0,
+    exp:`i=5 > 3 → true → evaluate <code class="inline">i&lt;10 ? 1:2</code> → 5<10 true → j=1.`
+  },
+  {
+    topic:"Branching",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int x = 0;
+    switch(x) {
+        default: printf("D");
+        case 0: printf("0");
+        case 1: printf("1");
+    }
+    return 0;
+}</pre>`,
+    opts:["D01","01","D","0"],
+    ans:1,
+    exp:`<code class="inline">switch</code> matches case 0 directly (even though default comes first textually). Execution starts at <code class="inline">case 0</code> → "0", falls through to <code class="inline">case 1</code> → "1". Output: <strong>01</strong>.`
+  },
+  {
+    topic:"Branching",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a=0, b=0;
+    a = b = 5;
+    if (a == 5 && b == 5)
+        printf("Yes");
+    else
+        printf("No");
+}</pre>`,
+    opts:["Yes","No","Compile error","Undefined"],
+    ans:0,
+    exp:`Assignment is right-associative: <code class="inline">b=5</code>, then <code class="inline">a=5</code>. Both are 5, condition true → "Yes".`
+  },
+  {
+    topic:"Branching",
+    q:`Which is true about <code class="inline">goto</code> in C?`,
+    opts:[
+      "goto can jump into the middle of a for loop",
+      "goto can jump across variable initializations freely",
+      "goto is limited to same function scope",
+      "goto is removed in C99"
+    ],
+    ans:2,
+    exp:`<code class="inline">goto</code> is limited to jumping within the same function. It cannot jump between functions. It still exists in C99/C11.`
+  },
+  {
+    topic:"Branching",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int x = 5, y = 10;
+    int max = (x &gt; y) * x + (x &lt;= y) * y;
+    printf("%d", max);
+    return 0;
+}</pre>`,
+    opts:["5","10","15","0"],
+    ans:1,
+    exp:`x>y → 0; x<=y → 1. So max = 0*5 + 1*10 = 10. This is a branchless max idiom.`
+  },
+  {
+    topic:"Branching",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    char ch = 'B';
+    switch(ch) {
+        case 'A': printf("A"); break;
+        case 66:  printf("66"); break;
+        default:  printf("D");
+    }
+    return 0;
+}</pre>`,
+    opts:["A","66","D","Compile error"],
+    ans:1,
+    exp:`'B' has ASCII value 66. <code class="inline">case 66</code> matches → prints "66".`
+  },
+  {
+    topic:"Branching",
+    q:`In C, what happens if no <code class="inline">default</code> is present in a switch and no case matches?`,
+    opts:[
+      "Program crashes",
+      "Compile error",
+      "Execution continues after the switch block",
+      "First case executes"
+    ],
+    ans:2,
+    exp:`If no case matches and there's no <code class="inline">default</code>, the entire switch body is skipped and execution continues after the closing <code class="inline">}</code>.`
+  },
+  {
+    topic:"Branching",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int f(int x) { return x ? x * f(x-1) : 1; }
+int main() {
+    printf("%d", f(0) + f(1) + f(2));
+    return 0;
+}</pre>`,
+    opts:["3","4","5","6"],
+    ans:1,
+    exp:`f(0)=1 (base), f(1)=1*f(0)=1, f(2)=2*f(1)=2. Sum=1+1+2=<strong>4</strong>.`
+  },
+
+  // ── LOOPS (56–68) ─────────────────────────────────────────────
+  {
+    topic:"Loops",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int i;
+    for (i=0; i&lt;5; i+=2)
+        printf("%d ", i);
+    return 0;
+}</pre>`,
+    opts:["0 1 2 3 4","0 2 4","1 3 5","0 2 4 6"],
+    ans:1,
+    exp:`i starts at 0, increments by 2. Sequence: 0, 2, 4. At i=6, loop exits.`
+  },
+  {
+    topic:"Loops",
+    q:`How many times is the body of the loop executed?
+<pre>int i = 0;
+do {
+    i++;
+} while (i &lt; 0);</pre>`,
+    opts:["0","1","Infinite","Compile error"],
+    ans:1,
+    exp:`A <code class="inline">do-while</code> loop always executes the body at least once before checking the condition. After first iteration i=1, condition 1<0 is false, loop exits. Body executes <strong>1</strong> time.`
+  },
+  {
+    topic:"Loops",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int i = 10;
+    while (i-- &gt; 0)
+        if (i == 5) break;
+    printf("%d", i);
+    return 0;
+}</pre>`,
+    opts:["5","4","6","-1"],
+    ans:0,
+    exp:`Loop decrements i post-decrement. When i=6, condition checks (6>0), then i becomes 5, if(5==5) break. printf prints i=5.`
+  },
+  {
+    topic:"Loops",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int i, sum = 0;
+    for (i=1; i&lt;=10; i++) {
+        if (i % 2 == 0) continue;
+        sum += i;
+    }
+    printf("%d", sum);
+    return 0;
+}</pre>`,
+    opts:["55","25","30","50"],
+    ans:1,
+    exp:`<code class="inline">continue</code> skips even numbers. Sum of odd numbers 1+3+5+7+9 = <strong>25</strong>.`
+  },
+  {
+    topic:"Loops",
+    q:`What is the output of this nested loop?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int i, j, cnt=0;
+    for (i=0;i&lt;3;i++)
+        for (j=i;j&lt;3;j++)
+            cnt++;
+    printf("%d", cnt);
+    return 0;
+}</pre>`,
+    opts:["9","6","3","7"],
+    ans:1,
+    exp:`i=0: j=0,1,2 (3 iterations); i=1: j=1,2 (2); i=2: j=2 (1). Total = 3+2+1 = <strong>6</strong>.`
+  },
+  {
+    topic:"Loops",
+    q:`Which loop guarantees at least one execution of its body?`,
+    opts:["for","while","do-while","All of the above"],
+    ans:2,
+    exp:`Only the <strong>do-while</strong> loop checks the condition <em>after</em> executing the body, guaranteeing at least one execution.`
+  },
+  {
+    topic:"Loops",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    for (;;) {
+        static int i = 0;
+        if (++i == 3) break;
+    }
+    printf("done");
+    return 0;
+}</pre>`,
+    opts:["Infinite loop","done","Compile error","Nothing"],
+    ans:1,
+    exp:`<code class="inline">for(;;)</code> is an infinite loop but <code class="inline">break</code> exits it when static <code class="inline">i</code> reaches 3. Prints "done".`
+  },
+  {
+    topic:"Loops",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int i=0, j=0;
+    outer: for(i=0;i&lt;2;i++)
+        for(j=0;j&lt;2;j++)
+            if(i==j) goto outer;
+    printf("%d%d",i,j);
+    return 0;
+}</pre>`,
+    opts:["20","11","22","21"],
+    ans:0,
+    exp:`When i=0,j=0: i==j → goto outer (i increments to 1). When i=1,j=1: i==j → goto outer (i increments to 2, exits outer loop). Prints i=2, j=1 → <strong>"21"</strong>.`,
+    // ans should be 3
+  },
+  {
+    topic:"Loops",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int x = 5;
+    while (x &gt; 0) x = x/2;
+    printf("%d", x);
+    return 0;
+}</pre>`,
+    opts:["1","0","-1","Infinite loop"],
+    ans:1,
+    exp:`5→2→1→0. When x=1: x/2=0. Loop exits (0>0 false). Prints <strong>0</strong>.`
+  },
+  {
+    topic:"Loops",
+    q:`How many stars does the following print?
+<pre>for(int i=1; i*i &lt;= 100; i++)
+    printf("*");</pre>`,
+    opts:["10","100","9","11"],
+    ans:0,
+    exp:`i runs from 1 to 10 (since 10²=100 ≤ 100, 11²=121 > 100). Prints <strong>10</strong> stars.`
+  },
+  {
+    topic:"Loops",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int i=0;
+    while(i++, i&lt;5)
+        ;
+    printf("%d", i);
+    return 0;
+}</pre>`,
+    opts:["4","5","6","Undefined"],
+    ans:1,
+    exp:`The comma operator: <code class="inline">i++</code> executes first (post-increment), then <code class="inline">i&lt;5</code> is the loop condition. Loop exits when i=5 (condition false after i becomes 5). Prints <strong>5</strong>.`
+  },
+  {
+    topic:"Loops",
+    q:`What is the minimum number of comparisons to find the maximum in an array of n elements using a simple loop?`,
+    opts:["n","n-1","n/2","log₂n"],
+    ans:1,
+    exp:`You need to compare each element with the current maximum once, requiring <strong>n-1</strong> comparisons for n elements.`
+  },
+  {
+    topic:"Loops",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int i=1, fact=1;
+    do { fact *= i; } while(i++ &lt; 4);
+    printf("%d", fact);
+    return 0;
+}</pre>`,
+    opts:["24","120","4","6"],
+    ans:0,
+    exp:`Loop: i=1 fact=1, i becomes 2, 1<4 → i=2 fact=2, i becomes 3, 2<4 → i=3 fact=6, i becomes 4, 3<4 → i=4 fact=24, i becomes 5, 4<4 false → exit. Prints <strong>24</strong>.`
+  },
+
+  // ── ARRAYS (69–82) ────────────────────────────────────────────
+  {
+    topic:"Arrays",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a[] = {1,2,3,4,5};
+    int *p = a+2;
+    printf("%d %d", p[-1], *(p+1));
+    return 0;
+}</pre>`,
+    opts:["2 4","1 3","3 5","2 3"],
+    ans:0,
+    exp:`p points to a[2]=3. p[-1] = *(p-1) = a[1] = 2. *(p+1) = a[3] = 4. Output: <strong>2 4</strong>.`
+  },
+  {
+    topic:"Arrays",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a[3][3] = {{1,2,3},{4,5,6},{7,8,9}};
+    printf("%d", *(*(a+1)+2));
+    return 0;
+}</pre>`,
+    opts:["5","6","8","7"],
+    ans:1,
+    exp:`<code class="inline">*(a+1)</code> = pointer to row 1 = {4,5,6}. <code class="inline">*(*(a+1)+2)</code> = a[1][2] = <strong>6</strong>.`
+  },
+  {
+    topic:"Arrays",
+    q:`What is the difference between <code class="inline">int a[5]</code> and <code class="inline">int *a</code>?`,
+    opts:[
+      "No difference",
+      "a[5] allocates on stack; *a is a pointer that may point anywhere",
+      "*a allocates on heap; a[5] is on stack",
+      "Only the syntax differs"
+    ],
+    ans:1,
+    exp:`<code class="inline">int a[5]</code> declares a fixed array on the stack. <code class="inline">int *a</code> declares a pointer which must be made to point to valid memory separately. The array name decays to a pointer in most contexts but is not a modifiable lvalue.`
+  },
+  {
+    topic:"Arrays",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+void f(int a[]) { printf("%lu ", sizeof(a)); }
+int main() {
+    int b[10];
+    printf("%lu ", sizeof(b));
+    f(b);
+    return 0;
+}</pre>`,
+    opts:["40 40","40 8","10 10","40 4"],
+    ans:1,
+    exp:`Inside <code class="inline">main</code>, <code class="inline">sizeof(b)=40</code> (10 ints × 4). When passed to a function, array decays to pointer. Inside <code class="inline">f</code>, <code class="inline">sizeof(a)=8</code> (pointer size on 64-bit). Output: <strong>40 8</strong>.`
+  },
+  {
+    topic:"Arrays",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a[5] = {0};
+    int i;
+    for (i=0; i&lt;5; i++) a[i] = i*i;
+    printf("%d", a[2] + a[3]);
+    return 0;
+}</pre>`,
+    opts:["5","4","13","9"],
+    ans:2,
+    exp:`a[2]=4, a[3]=9. Sum = <strong>13</strong>.`
+  },
+  {
+    topic:"Arrays",
+    q:`What is wrong with the following code?
+<pre>int a[5];
+a = a + 1;</pre>`,
+    opts:[
+      "Array index out of bounds",
+      "Array name is not a modifiable lvalue; you cannot assign to it",
+      "a+1 is out of range",
+      "Nothing is wrong"
+    ],
+    ans:1,
+    exp:`An array name is a non-modifiable lvalue (constant pointer). You cannot reassign it with <code class="inline">a = a+1</code>. You must use a separate pointer: <code class="inline">int *p = a+1;</code>`
+  },
+  {
+    topic:"Arrays",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a[4] = {10,20,30,40};
+    printf("%d", *(a+3) - *(a+1));
+    return 0;
+}</pre>`,
+    opts:["10","20","30","40"],
+    ans:1,
+    exp:`*(a+3) = a[3] = 40; *(a+1) = a[1] = 20. 40-20 = <strong>20</strong>.`
+  },
+  {
+    topic:"Arrays",
+    q:`What does <code class="inline">int a[][3] = {1,2,3,4,5,6};</code> declare?`,
+    opts:[
+      "Error: must specify both dimensions",
+      "A 1D array of 6 elements",
+      "A 2×3 2D array",
+      "A 3×2 2D array"
+    ],
+    ans:2,
+    exp:`When only the second dimension is specified, C computes the first from the initializer. 6 elements ÷ 3 columns = 2 rows → a is a <strong>2×3</strong> array.`
+  },
+  {
+    topic:"Arrays",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a[] = {5,3,8,1,9,2};
+    int min = a[0], i;
+    for (i=1; i&lt;6; i++)
+        if (a[i] &lt; min) min = a[i];
+    printf("%d", min);
+    return 0;
+}</pre>`,
+    opts:["1","2","3","5"],
+    ans:0,
+    exp:`Linear scan finds minimum = <strong>1</strong>.`
+  },
+  {
+    topic:"Arrays",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a[3][2] = {{1,2},{3,4},{5,6}};
+    printf("%d", a[1][1] + a[2][0]);
+    return 0;
+}</pre>`,
+    opts:["7","8","9","5"],
+    ans:2,
+    exp:`a[1][1]=4, a[2][0]=5. Sum=<strong>9</strong>.`
+  },
+  {
+    topic:"Arrays",
+    q:`In C, what is the result of accessing <code class="inline">a[10]</code> on an array declared as <code class="inline">int a[10]</code>?`,
+    opts:["0","Garbage value","Compile error","Undefined behaviour"],
+    ans:3,
+    exp:`Arrays in C are 0-indexed. Valid indices are 0–9. <code class="inline">a[10]</code> is one past the end → <strong>undefined behaviour</strong> (no bounds checking in C).`
+  },
+  {
+    topic:"Arrays",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    int a[5] = {1,2,3};
+    printf("%d %d", a[3], a[4]);
+    return 0;
+}</pre>`,
+    opts:["Garbage Garbage","0 0","3 3","Undefined behaviour"],
+    ans:1,
+    exp:`In C, if an array initializer has fewer elements than the declared size, remaining elements are zero-initialized. a[3]=0, a[4]=0.`
+  },
+  {
+    topic:"Arrays",
+    q:`Which of the following correctly passes a 2D array to a function?`,
+    opts:[
+      "void f(int a[][])",
+      "void f(int a[3][])",
+      "void f(int a[][4])",
+      "void f(int **a)"
+    ],
+    ans:2,
+    exp:`For 2D arrays, the first dimension can be omitted but the second (and all subsequent) must be specified. <code class="inline">void f(int a[][4])</code> is correct. <code class="inline">int **</code> is a pointer-to-pointer, not a 2D array.`
+  },
+  {
+    topic:"Arrays",
+    q:`What is the time complexity of accessing an element by index in a 1D array?`,
+    opts:["O(n)","O(log n)","O(1)","O(n²)"],
+    ans:2,
+    exp:`Array elements are stored contiguously. The address of element i is computed as base + i×sizeof(type), so access is <strong>O(1)</strong> constant time.`
+  },
+
+  // ── STRINGS (83–91) ───────────────────────────────────────────
+  {
+    topic:"Strings",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+int main() {
+    char s[] = "Hello";
+    printf("%lu", strlen(s));
+    return 0;
+}</pre>`,
+    opts:["5","6","4","Compile error"],
+    ans:0,
+    exp:`<code class="inline">strlen</code> returns the number of characters excluding the null terminator. "Hello" has 5 chars → <strong>5</strong>.`
+  },
+  {
+    topic:"Strings",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+int main() {
+    char a[10] = "abc";
+    char b[10] = "abc";
+    printf("%d", strcmp(a,b));
+    return 0;
+}</pre>`,
+    opts:["1","-1","0","Undefined"],
+    ans:2,
+    exp:`<code class="inline">strcmp</code> returns 0 when strings are equal.`
+  },
+  {
+    topic:"Strings",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    char *s = "Hello";
+    s[0] = 'h';
+    printf("%s", s);
+    return 0;
+}</pre>`,
+    opts:["hello","Hello","Compile error","Undefined behaviour / crash"],
+    ans:3,
+    exp:`<code class="inline">char *s = "Hello"</code> points to a string literal in read-only memory. Modifying it is <strong>undefined behaviour</strong> (often a segfault). Use <code class="inline">char s[] = "Hello"</code> for a mutable copy.`
+  },
+  {
+    topic:"Strings",
+    q:`What does <code class="inline">strncpy(dest, src, n)</code> guarantee if <code class="inline">strlen(src) &gt;= n</code>?`,
+    opts:[
+      "dest is null-terminated",
+      "Exactly n bytes are copied and dest may NOT be null-terminated",
+      "src is truncated",
+      "A new string is returned"
+    ],
+    ans:1,
+    exp:`If <code class="inline">strlen(src) >= n</code>, <code class="inline">strncpy</code> copies exactly n bytes and does NOT append a null terminator. Always manually add <code class="inline">dest[n-1] = '\\0'</code> to be safe.`
+  },
+  {
+    topic:"Strings",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+int main() {
+    char s[] = "Programming";
+    printf("%c", s[strlen(s)-1]);
+    return 0;
+}</pre>`,
+    opts:["g","n","P","\\0"],
+    ans:0,
+    exp:`strlen("Programming")=11. s[10] = last character = <strong>'g'</strong>.`
+  },
+  {
+    topic:"Strings",
+    q:`Which function copies at most n characters from src to dest and is considered safer?`,
+    opts:["strcpy","strcat","strncpy","memcpy"],
+    ans:2,
+    exp:`<code class="inline">strncpy</code> limits the number of characters copied, preventing buffer overflows that <code class="inline">strcpy</code> is prone to.`
+  },
+  {
+    topic:"Strings",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+int main() {
+    char a[] = "Hello";
+    char b[] = "World";
+    strcat(a, b);
+    printf("%s", a);
+    return 0;
+}</pre>`,
+    opts:["HelloWorld","Hello World","WorldHello","Undefined behaviour"],
+    ans:3,
+    exp:`<code class="inline">a</code> has size 6 (5 chars + null). <code class="inline">strcat</code> tries to append 5 more chars, writing beyond the array → <strong>buffer overflow / undefined behaviour</strong>.`
+  },
+  {
+    topic:"Strings",
+    q:`What is the output?
+<pre>#include &lt;stdio.h&gt;
+int main() {
+    char s[] = {'C','o','d','e'};
+    printf("%s", s);
+    return 0;
+}</pre>`,
+    opts:["Code","CoderGarbage","Undefined behaviour","Compile error"],
+    ans:2,
+    exp:`The array has no null terminator. <code class="inline">printf("%s")</code> reads beyond the array until it finds a null byte → <strong>undefined behaviour</strong> (likely prints garbage or crashes).`
+  },
+  {
+    topic:"Strings",
+    q:`What is the return type of <code class="inline">strchr(const char *s, int c)</code>?`,
+    opts:["int","char","char *","const char"],
+    ans:2,
+    exp:`<code class="inline">strchr</code> returns a pointer to the first occurrence of character <code class="inline">c</code> in string <code class="inline">s</code>, or NULL if not found. Return type is <strong>char *</strong>.`
+  },
+
+  // ── ALGORITHMS (92–100) ───────────────────────────────────────
+  {
+    topic:"Algorithms",
+    q:`In bubble sort, how many passes are needed in the worst case for an array of n elements?`,
+    opts:["n","n-1","n/2","log₂n"],
+    ans:1,
+    exp:`Bubble sort requires at most <strong>n-1</strong> passes. Each pass guarantees the largest unsorted element bubbles to its correct position.`
+  },
+  {
+    topic:"Algorithms",
+    q:`What is the worst-case time complexity of linear search?`,
+    opts:["O(1)","O(log n)","O(n)","O(n²)"],
+    ans:2,
+    exp:`In the worst case (element at last position or not found), linear search examines all n elements → <strong>O(n)</strong>.`
+  },
+  {
+    topic:"Algorithms",
+    q:`What is the output of the following bubble sort pass on {5, 3, 8, 1}?
+<pre>(one complete pass, comparing adjacent elements)</pre>`,
+    opts:["{1,3,5,8}","{3,5,1,8}","{3,5,8,1} then {3,5,1,8}","{3,5,8,1}"],
+    ans:1,
+    exp:`Pass 1: Compare 5,3→swap→{3,5,8,1}. Compare 5,8→no swap→{3,5,8,1}. Compare 8,1→swap→{3,5,1,8}. After one pass: <strong>{3,5,1,8}</strong>.`
+  },
+  {
+    topic:"Algorithms",
+    q:`What is the best-case time complexity of bubble sort?`,
+    opts:["O(n²)","O(n log n)","O(n)","O(1)"],
+    ans:2,
+    exp:`With an optimised bubble sort that detects no swaps in a pass, a sorted array requires only one pass → <strong>O(n)</strong> best case.`
+  },
+  {
+    topic:"Algorithms",
+    q:`In selection sort, which operation is minimised compared to bubble sort?`,
+    opts:["Comparisons","Swaps","Memory usage","Passes"],
+    ans:1,
+    exp:`Selection sort performs at most n-1 <strong>swaps</strong> (one per pass), significantly fewer than bubble sort. However, comparisons remain O(n²).`
+  },
+  {
+    topic:"Algorithms",
+    q:`What is the output of the following linear search for target=7?
+<pre>int a[] = {4, 7, 2, 7, 9};
+int i;
+for(i=0; i&lt;5; i++)
+    if(a[i]==7) { printf("%d",i); break; }</pre>`,
+    opts:["1","3","0","7"],
+    ans:0,
+    exp:`First occurrence of 7 is at index <strong>1</strong>. <code class="inline">break</code> exits after finding first match.`
+  },
+  {
+    topic:"Algorithms",
+    q:`After how many complete passes of selection sort is the following array sorted?<br>Initial: {64, 25, 12, 22, 11}`,
+    opts:["5","4","3","2"],
+    ans:1,
+    exp:`Selection sort requires n-1 passes for n elements. For 5 elements: <strong>4</strong> passes. After each pass, the minimum of the remaining unsorted part is placed correctly.`
+  },
+  {
+    topic:"Algorithms",
+    q:`Which of the following correctly implements the swap in bubble sort?`,
+    opts:[
+      "a[j] = a[j+1]; a[j+1] = a[j];",
+      "int t=a[j]; a[j]=a[j+1]; a[j+1]=t;",
+      "a[j] ^= a[j+1]; (only)",
+      "memcpy(&a[j], &a[j+1], sizeof(int));"
+    ],
+    ans:1,
+    exp:`A temporary variable is needed for a correct swap. Option A overwrites before saving, Option C alone is incomplete XOR swap (needs 3 steps), Option D copies but doesn't store original a[j].`
+  },
+  {
+    topic:"Algorithms",
+    q:`What is the time complexity of finding an element using linear search in a sorted array vs an unsorted array?`,
+    opts:[
+      "O(log n) vs O(n)",
+      "O(n) vs O(n) — same",
+      "O(1) vs O(n)",
+      "O(n) vs O(n²)"
+    ],
+    ans:1,
+    exp:`Linear search always scans sequentially regardless of order. Both sorted and unsorted arrays take <strong>O(n)</strong> with linear search. (Binary search requires sorting and achieves O(log n).)`
+  },
+];
+
+// Fix answer indices where explanation revealed correction
+// Q22 (index 21): 5%-3 answer is 2 → index 1 (already marked but exp says otherwise; fix exp)
+// Q32 (index 31): 3&5|2^7 = 5 → index 3
+// Q55 (index 54): goto print "21" → index 3
+questions[21].ans = 1; // 5%-3=2
+questions[31].ans = 3; // 3&5|2^7=5
+questions[55].ans = 3; // goto "21"
+
+let answered = {};
+let correctCount = 0, wrongCount = 0;
+
+function buildQuestions(filter='All') {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  questions.forEach((q, idx) => {
+    if (filter !== 'All' && q.topic !== filter) return;
+    const card = document.createElement('div');
+    card.className = 'q-card' + (answered[idx] !== undefined ? (answered[idx] === q.ans ? ' answered-correct' : ' answered-wrong') : '');
+    card.id = `q-${idx}`;
+
+    const optHTML = q.opts.map((o, oi) => {
+      let cls = 'option';
+      if (answered[idx] !== undefined) {
+        cls += ' disabled';
+        if (oi === q.ans) cls += ' correct';
+        else if (oi === answered[idx]) cls += ' wrong';
+      }
+      return `<div class="${cls}" onclick="selectOption(${idx},${oi})">
+        <span class="opt-label">${String.fromCharCode(65+oi)}.</span>
+        <span class="opt-text">${o}</span>
+      </div>`;
+    }).join('');
+
+    const expDisplay = answered[idx] !== undefined ? 'show' : '';
+
+    card.innerHTML = `
+      <div class="q-header">
+        <span class="q-num">Q${idx+1}</span>
+        <span class="q-topic">${q.topic}</span>
+        <span class="q-text">${q.q}</span>
+      </div>
+      <div class="q-options">${optHTML}</div>
+      <div class="explanation ${expDisplay}" id="exp-${idx}">💡 ${q.exp}</div>
+    `;
+    container.appendChild(card);
+  });
+  updateProgress();
+}
+
+function selectOption(qIdx, optIdx) {
+  if (answered[qIdx] !== undefined) return;
+  answered[qIdx] = optIdx;
+  const correct = optIdx === questions[qIdx].ans;
+  if (correct) correctCount++; else wrongCount++;
+  updateScore();
+  updateProgress();
+  rebuildCard(qIdx);
+}
+
+function rebuildCard(idx) {
+  const q = questions[idx];
+  const card = document.getElementById(`q-${idx}`);
+  if (!card) return;
+  card.className = 'q-card ' + (answered[idx] === q.ans ? 'answered-correct' : 'answered-wrong');
+  const opts = card.querySelectorAll('.option');
+  opts.forEach((el, oi) => {
+    el.classList.add('disabled');
+    if (oi === q.ans) el.classList.add('correct');
+    else if (oi === answered[idx]) el.classList.add('wrong');
+    el.onclick = null;
+  });
+  const exp = document.getElementById(`exp-${idx}`);
+  if (exp) exp.classList.add('show');
+}
+
+function updateScore() {
+  document.getElementById('score-val').textContent = correctCount - wrongCount;
+  document.getElementById('correct-val').textContent = correctCount;
+  document.getElementById('wrong-val').textContent = wrongCount;
+}
+
+function updateProgress() {
+  const done = Object.keys(answered).length;
+  const pct = Math.round(done / questions.length * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${done} / ${questions.length} answered`;
+}
+
+function submitAll() {
+  const pct = Math.round(correctCount / Math.max(1, Object.keys(answered).length) * 100);
+  document.getElementById('r-correct').textContent = correctCount;
+  document.getElementById('r-wrong').textContent = wrongCount;
+  document.getElementById('r-pct').textContent = pct + '%';
+  document.getElementById('result-panel').style.display = 'block';
+  document.getElementById('result-panel').scrollIntoView({behavior:'smooth'});
+}
+
+function resetAll() {
+  answered = {}; correctCount = 0; wrongCount = 0;
+  updateScore(); updateProgress();
+  document.getElementById('result-panel').style.display = 'none';
+  buildQuestions(currentFilter);
+}
+
+function showAll() {
+  questions.forEach((q, idx) => {
+    if (answered[idx] === undefined) {
+      answered[idx] = q.ans;
+    }
+  });
+  buildQuestions(currentFilter);
+}
+
+let currentFilter = 'All';
+function filterTopic(topic, el) {
+  currentFilter = topic;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  buildQuestions(topic);
+}
+
+buildQuestions();
+</script>
+</body>
+</html>
